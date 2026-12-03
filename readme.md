@@ -1,42 +1,92 @@
-#Noms
+# PetTheFish
+
+## Équipe
 - EL AROUI Aya
 - MARTEL Léa
 - MOURONVAL Camille
 
-# baseSpringBoot
+## Le projet
+PetTheFish est une API REST dans laquelle on s'occupe d'un poisson.
+Le but est de le garder en vie : on choisit les actions à faire, qui changent sa faim,
+sa soif, son sommeil, son moral et son argent. La partie est perdue quand le poisson meurt.
 
-A Spring Boot application using Java 21, Maven, and PostgreSQL. Docker Compose starts the application and its database together.
+Technologies : Java 21, Spring Boot, PostgreSQL, Docker.
+Architecture par couches : controller → service → repository → entity, avec des DTO pour les échanges.
 
-## Requirements
-
-- Docker Engine or Docker Desktop
-- Docker Compose (`docker-compose` command)
-
-## Launch
-
-From the project root, run:
+## Lancer le projet
+Il faut Docker et Docker Compose.
 
 ```bash
-docker compose up
+docker compose up --build
 ```
 
-Compose builds the application image, starts PostgreSQL, waits for the database to become healthy, and then starts the application. On the first launch, building the image may take a few minutes.
+- API : http://localhost:8080
+- Swagger : http://localhost:8080/swagger-ui.html
+- Adminer : http://localhost:8081
 
-Once the application has started, it is available at <http://localhost:8080>. PostgreSQL is exposed on `localhost:5433`.
+Pour repartir d'une base vide (efface toutes les données) : `docker compose down -v`
 
-To run the containers in the background instead, use `docker-compose up -d`. To stop them, run `docker-compose down` from the project root.
+## Connexion
+`POST /api/auth/login`
 
-The Compose configuration uses a named volume (`postgres_data`) to retain database data when the containers are stopped.
-
-Adminer is available at <http://localhost:8081/?pgsql=postgres&username=postgres&db=base_db> for managing the PostgreSQL database through a web interface.
-
-## Reset the database
-
-If the database is in a bad state and you want to start over, run:
-
-```bash
-docker compose down -v
-docker compose up -d
+```json
+{ "username": "admin", "password": "admin123" }
 ```
 
-The `-v` option deletes the database volume, so **all stored database data will be permanently removed**. The second command recreates the containers in the background.
+La réponse contient un `token`, valable 1 heure. Il faut l'envoyer avec les autres requêtes :
+
+```
+Authorization: Bearer <token>
+```
+
+## Documentation de l'API
+
+### Poissons
+
+| Méthode | URL | Description |
+|---|---|---|
+| POST | `/fish` | Créer un poisson |
+| GET | `/fish` | Lister les poissons |
+| GET | `/fish/{id}` | Voir un poisson |
+| PUT | `/fish/{id}` | Modifier son nom |
+| DELETE | `/fish/{id}` | Supprimer un poisson (l'historique reste en base) |
+| POST | `/fish/{id}/actions` | Faire une action |
+| GET | `/fish/{id}/actions` | Voir l'historique des actions |
+| POST | `/fish/{id}/next-day` | Passer au jour suivant |
+
+Créer ou modifier :
+```json
+{ "name": "Nemo" }
+```
+
+Faire une action (`id` du type d'action) :
+```json
+{ "actionType": { "id": 1 } }
+```
+
+### Types d'action
+
+| Méthode | URL | Description |
+|---|---|---|
+| GET | `/action-types` | Lister les types d'action |
+| POST | `/action-types` | Créer un type d'action |
+
+```json
+{
+  "code": "WORK",
+  "name": "Travailler",
+  "longAction": true,
+  "hungerDelta": -10,
+  "thirstDelta": -10,
+  "sleepDelta": -10,
+  "mentalHealthDelta": -5,
+  "moneyDelta": 20
+}
+```
+
+## Règles du jeu
+- Un poisson commence avec 100 en faim, soif, sommeil et moral, et 0 d'argent. Plus la valeur est haute, mieux il va.
+- Maximum 2 actions longues par jour.
+- Une action payante est refusée sans assez d'argent.
+- Passer au jour suivant retire 20 en faim, 25 en soif et 15 en sommeil.
+- Le poisson meurt quand une de ses jauges tombe à 0.
