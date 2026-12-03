@@ -26,14 +26,15 @@ import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Security setup: every route needs a valid JWT ("Authorization: Bearer <token>"),
- * except /api/auth/login which is used to get that token.
+ * Security setup: routes need a valid JWT ("Authorization: Bearer <token>"),
+ * except the login route and, for LOCAL TESTS ONLY, the fish and action type routes.
  */
 @Configuration
 public class SecurityConfig {
 
-    // Secret used to sign tokens, read from application.yaml (min. 32 characters)
-    @Value("${jwt.secret}")
+    // LOCAL TESTS ONLY: the value after ":" is used when jwt.secret is not configured.
+    // Remove it before submitting or deploying the project.
+    @Value("${jwt.secret:cle-de-test-locale-uniquement-32-caracteres-minimum}")
     private String secret;
 
     @Bean
@@ -42,6 +43,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable()) // not needed for a stateless REST API
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/login", "/error").permitAll()
+                        .requestMatchers("/fish/**", "/action-types/**").permitAll() // LOCAL TESTS ONLY
                         .anyRequest().authenticated())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // no server session
                 .oauth2ResourceServer(oauth -> oauth.jwt(Customizer.withDefaults())) // Spring checks the Bearer token for us
