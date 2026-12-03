@@ -1,5 +1,7 @@
 package com.basespringboot.entity;
 
+import com.basespringboot.dto.FishActionsDTO;
+
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,5 +36,10 @@ public class Fish {
     private boolean alive = true;
 
     private boolean died = false;
+
+    public FishActionsDTO getFish() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getFish'");
+    }
 
 }
