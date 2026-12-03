@@ -42,7 +42,13 @@ public class SecurityConfig {
         return http
                 .csrf(csrf -> csrf.disable()) // not needed for a stateless REST API
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/error").permitAll()
+                        .requestMatchers(
+                                "/api/auth/login",
+                                "/error",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
+                        ).permitAll()
                         .requestMatchers("/fish/**", "/action-types/**").permitAll() // LOCAL TESTS ONLY
                         .anyRequest().authenticated())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // no server session
