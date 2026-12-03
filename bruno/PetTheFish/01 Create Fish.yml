@@ -9,7 +9,6 @@ http:
   body:
     type: json
     data: '{"name": "Nemo"}'
-  auth: inherit
 
 settings:
   encodeUrl: true

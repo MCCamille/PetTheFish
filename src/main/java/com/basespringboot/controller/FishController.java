@@ -50,4 +50,9 @@ public class FishController {
     public List<FishActionsDTO> getActions(@PathVariable("id") Long id) {
         return fishActionService.getActionsByFish(id);
     }
+    
+    @PostMapping("/{id}/next-day")
+    public FishDTO nextDay(@PathVariable("id") Long id) {
+        return fishService.nextDay(id);
+    }
 }

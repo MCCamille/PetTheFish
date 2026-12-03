@@ -10,4 +10,6 @@ import java.util.List;
 public interface FishActionsRepository extends JpaRepository<FishActions, Long> {
 
     List<FishActions> findByFishId(Long fishId);
+
+    long countByFishIdAndDayNumberAndActionType_LongActionTrue(Long fishId, Integer dayNumber);
 }

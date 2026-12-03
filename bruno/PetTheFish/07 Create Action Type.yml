@@ -9,15 +9,16 @@ http:
   body:
     type: json
     data: |-
+      
       {
-        "code": "EAT",
-        "name": "Manger",
-        "longAction": false,
-        "hungerDelta": 20,
-        "thirstDelta": 0,
-        "sleepDelta": 0,
-        "mentalHealthDelta": 0,
-        "moneyDelta": -5
+        "code": "WORK",
+        "name": "Travailler",
+        "longAction": true,
+        "hungerDelta": -10,
+        "thirstDelta": -10,
+        "sleepDelta": -10,
+        "mentalHealthDelta": -5,
+        "moneyDelta": 20
       }
   auth: inherit
 

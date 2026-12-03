@@ -12,7 +12,9 @@ import com.basespringboot.repository.FishRepository;
 import org.springframework.stereotype.Service;
 
 import org.springframework.beans.BeanUtils;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -32,30 +34,49 @@ public class FishActionService {
         this.actionTypeRepository = actionTypeRepository;
     }
 
-    public FishActionsDTO createFishAction(FishActionsDTO fishActionDTO) {
+    public FishActionsDTO createFishAction(FishActionsDTO dto) {
 
-        Fish fish = fishRepository.findById(fishActionDTO.getFishId())
-                .orElseThrow(() -> new RuntimeException("Fish not found"));
+        Fish fish = fishRepository.findById(dto.getFishId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Fish not found"));
 
-        ActionType actionType = actionTypeRepository.findById(fishActionDTO.getActionType().getId())
-                .orElseThrow(() -> new RuntimeException("ActionType not found"));
+        if (dto.getActionType() == null || dto.getActionType().getId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "actionType.id obligatoire");
+        }
 
+        ActionType type = actionTypeRepository.findById(dto.getActionType().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "ActionType not found"));
 
+        if (!fish.isAlive()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le poisson est mort");
+        }
 
-        fish.setHunger(limit(fish.getHunger() + actionType.getHungerDelta()));
-        fish.setThirst(limit(fish.getThirst() + actionType.getThirstDelta()));
-        fish.setSleep(limit(fish.getSleep() + actionType.getSleepDelta()));
-        fish.setMentalHealth(limit(fish.getMentalHealth() + actionType.getMentalHealthDelta()));
-        fish.setMoney(fish.getMoney() + actionType.getMoneyDelta());
-        FishActions fishAction = new FishActions();
+        if (type.getMoneyDelta() < 0 && fish.getMoney() + type.getMoneyDelta() < 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Pas assez d'argent");
+        }
 
-        fishAction.setFish(fish);
-        fishAction.setActionType(actionType);
-        fishAction.setDayNumber(fishActionDTO.getDayNumber());
+        if (type.getLongAction() && fishActionRepository
+                .countByFishIdAndDayNumberAndActionType_LongActionTrue(fish.getId(), fish.getCurrentDay()) >= 2) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Deja 2 actions longues aujourd'hui");
+        }
 
-        FishActions savedFishAction = fishActionRepository.save(fishAction);
+        fish.setHunger(limit(fish.getHunger() + type.getHungerDelta()));
+        fish.setThirst(limit(fish.getThirst() + type.getThirstDelta()));
+        fish.setSleep(limit(fish.getSleep() + type.getSleepDelta()));
+        fish.setMentalHealth(limit(fish.getMentalHealth() + type.getMentalHealthDelta()));
+        fish.setMoney(fish.getMoney() + type.getMoneyDelta());
 
-        return convertToDTO(savedFishAction);
+        if (fish.getHunger() == 0 || fish.getThirst() == 0
+                || fish.getSleep() == 0 || fish.getMentalHealth() == 0) {
+            fish.setAlive(false);
+            fish.setDied(true);
+        }
+
+        FishActions action = new FishActions();
+        action.setFish(fish);
+        action.setActionType(type);
+        action.setDayNumber(fish.getCurrentDay());
+
+        return convertToDTO(fishActionRepository.save(action));
     }
 
     public FishActionsDTO getFishAction(Long id) {

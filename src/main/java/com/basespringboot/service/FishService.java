@@ -4,8 +4,10 @@ import com.basespringboot.dto.FishDTO;
 import com.basespringboot.entity.Fish;
 import com.basespringboot.repository.FishRepository;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -62,5 +64,28 @@ public class FishService {
         dto.setDied(fish.isDied());
 
         return dto;
+    }
+
+    @Transactional
+    public FishDTO nextDay(Long id) {
+
+        Fish fish = fishRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Fish not found"));
+
+        if (!fish.isAlive()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Le poisson est mort");
+        }
+
+        fish.setCurrentDay(fish.getCurrentDay() + 1);
+        fish.setHunger(Math.max(0, fish.getHunger() - 20));
+        fish.setThirst(Math.max(0, fish.getThirst() - 25));
+        fish.setSleep(Math.max(0, fish.getSleep() - 15));
+
+        if (fish.getHunger() == 0 || fish.getThirst() == 0 || fish.getSleep() == 0) {
+            fish.setAlive(false);
+            fish.setDied(true);
+        }
+
+        return convertToDTO(fish);
     }
 }
