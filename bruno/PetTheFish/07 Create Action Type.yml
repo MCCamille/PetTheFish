@@ -6,6 +6,9 @@ info:
 http:
   method: POST
   url: http://localhost:8080/action-types
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
   body:
     type: json
     data: |-
@@ -20,7 +23,6 @@ http:
         "mentalHealthDelta": -5,
         "moneyDelta": 20
       }
-  auth: inherit
 
 settings:
   encodeUrl: true

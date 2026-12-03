@@ -6,7 +6,9 @@ info:
 http:
   method: GET
   url: http://localhost:8080/fish/1/actions
-  auth: inherit
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
 
 settings:
   encodeUrl: true

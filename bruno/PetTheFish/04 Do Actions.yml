@@ -6,12 +6,14 @@ info:
 http:
   method: POST
   url: http://localhost:8080/fish/1/actions
+  headers:
+    - name: Authorization
+      value: Bearer {{token}}
   body:
     type: json
     data: |-
       {"dayNumber": 1, 
        "actionType": {"id": 1}}
-  auth: inherit
 
 settings:
   encodeUrl: true
