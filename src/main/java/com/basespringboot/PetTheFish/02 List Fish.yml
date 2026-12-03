@@ -1,14 +1,11 @@
 info:
-  name: Do Actions
+  name: 02 List Fish
   type: http
   seq: 1
 
 http:
-  method: POST
-  url: http://localhost:8080/fish/1/actions
-  body:
-    type: json
-    data: '{"dayNumber": 1, "actionType": {"id": 1}}'
+  method: GET
+  url: http://localhost:8080/fish
   auth: inherit
 
 settings:

@@ -11,8 +11,12 @@ import com.basespringboot.repository.FishRepository;
 
 import org.springframework.stereotype.Service;
 
+import org.springframework.beans.BeanUtils;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
+@Transactional
 @Service
 public class FishActionService {
 
@@ -36,6 +40,13 @@ public class FishActionService {
         ActionType actionType = actionTypeRepository.findById(fishActionDTO.getActionType().getId())
                 .orElseThrow(() -> new RuntimeException("ActionType not found"));
 
+
+
+        fish.setHunger(limit(fish.getHunger() + actionType.getHungerDelta()));
+        fish.setThirst(limit(fish.getThirst() + actionType.getThirstDelta()));
+        fish.setSleep(limit(fish.getSleep() + actionType.getSleepDelta()));
+        fish.setMentalHealth(limit(fish.getMentalHealth() + actionType.getMentalHealthDelta()));
+        fish.setMoney(fish.getMoney() + actionType.getMoneyDelta());
         FishActions fishAction = new FishActions();
 
         fishAction.setFish(fish);
@@ -72,9 +83,13 @@ public class FishActionService {
         dto.setDayNumber(fishActions.getDayNumber());
 
         ActionTypeDTO actionTypeDTO = new ActionTypeDTO();
-        actionTypeDTO.setId(fishActions.getActionType().getId());
+        BeanUtils.copyProperties(fishActions.getActionType(), actionTypeDTO);
         dto.setActionType(actionTypeDTO);
 
         return dto;
+    }
+
+    private int limit(int value) {
+        return Math.max(0, Math.min(100, value));
     }
 }

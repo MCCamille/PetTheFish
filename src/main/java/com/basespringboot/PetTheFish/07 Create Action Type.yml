@@ -1,0 +1,29 @@
+info:
+  name: 07 Create Action Type
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: http://localhost:8080/action-types
+  body:
+    type: json
+    data: |-
+      {
+        "code": "EAT",
+        "name": "Manger",
+        "longAction": false,
+        "hungerDelta": 20,
+        "thirstDelta": 0,
+        "sleepDelta": 0,
+        "mentalHealthDelta": 0,
+        "moneyDelta": -5
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
