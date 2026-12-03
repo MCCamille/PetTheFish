@@ -38,6 +38,17 @@ public class FishController {
         return fishService.getFish(id);
     }
 
+    @PutMapping("/{id}")
+    public FishDTO update(@PathVariable("id") Long id, @RequestBody FishDTO dto) {
+        return fishService.updateFish(id, dto);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable("id") Long id) {
+        fishService.deleteFish(id);
+    }
+
     @PostMapping("/{id}/actions")
     @ResponseStatus(HttpStatus.CREATED)
     public FishActionsDTO createAction(@PathVariable("id") Long id,

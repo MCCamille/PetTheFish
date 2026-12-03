@@ -20,5 +20,5 @@ spring:
         format_sql: true
     open-in-view: false
 
-    jwt:
+jwt:
   secret: change-me-this-is-a-dev-secret-of-32-chars-min

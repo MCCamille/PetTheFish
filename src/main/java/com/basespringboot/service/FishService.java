@@ -25,7 +25,7 @@ public class FishService {
 
         Fish fish = new Fish();
 
-        fish.setName(fishDTO.getName());
+        fish.setName(checkName(fishDTO.getName()));
 
         Fish savedFish = fishRepository.save(fish);
 
@@ -34,15 +34,39 @@ public class FishService {
 
     public FishDTO getFish(Long id) {
 
-        Fish fish = fishRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Fish not found"));
+        return convertToDTO(findFish(id));
+    }
+
+    // Seul le nom est modifiable, pour empêcher de tricher sur les statistiques
+    @Transactional
+    public FishDTO updateFish(Long id, FishDTO fishDTO) {
+
+        Fish fish = findFish(id);
+        fish.setName(checkName(fishDTO.getName()));
 
         return convertToDTO(fish);
     }
 
+    @Transactional
+    public void deleteFish(Long id) {
+        findFish(id).setDeleted(true);
+    }
+
+    private Fish findFish(Long id) {
+        return fishRepository.findByIdAndDeletedFalse(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Fish not found"));
+    }
+
+    private String checkName(String name) {
+        if (name == null || name.isBlank() || name.length() > 100) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nom obligatoire (100 caracteres maximum)");
+        }
+        return name;
+    }
+
     public List<FishDTO> getAllFish() {
 
-        return fishRepository.findAll()
+        return fishRepository.findByDeletedFalse()
                 .stream()
                 .map(this::convertToDTO)
                 .toList();
@@ -69,8 +93,7 @@ public class FishService {
     @Transactional
     public FishDTO nextDay(Long id) {
 
-        Fish fish = fishRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Fish not found"));
+        Fish fish = findFish(id);
 
         if (!fish.isAlive()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Le poisson est mort");

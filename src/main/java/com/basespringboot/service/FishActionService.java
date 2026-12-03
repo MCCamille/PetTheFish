@@ -36,7 +36,7 @@ public class FishActionService {
 
     public FishActionsDTO createFishAction(FishActionsDTO dto) {
 
-        Fish fish = fishRepository.findById(dto.getFishId())
+        Fish fish = fishRepository.findByIdAndDeletedFalse(dto.getFishId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Fish not found"));
 
         if (dto.getActionType() == null || dto.getActionType().getId() == null) {
@@ -88,6 +88,10 @@ public class FishActionService {
     }
 
     public List<FishActionsDTO> getActionsByFish(Long fishId) {
+
+        if (fishRepository.findByIdAndDeletedFalse(fishId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Fish not found");
+        }
 
         return fishActionRepository.findByFishId(fishId)
                 .stream()
