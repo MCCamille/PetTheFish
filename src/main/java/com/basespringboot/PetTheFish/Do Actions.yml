@@ -1,11 +1,14 @@
 info:
-  name: Create Fish test
+  name: Do Actions
   type: http
   seq: 1
 
 http:
-  method: GET
-  url: http://localhost:8080/fish
+  method: POST
+  url: http://localhost:8080/fish/1/actions
+  body:
+    type: json
+    data: '{"dayNumber": 1, "actionType": {"id": 1}}'
   auth: inherit
 
 settings:
