@@ -1,5 +1,6 @@
 package com.basespringboot.service;
 
+import com.basespringboot.dto.ActionTypeDTO;
 import com.basespringboot.dto.FishActionsDTO;
 import com.basespringboot.entity.ActionType;
 import com.basespringboot.entity.Fish;
@@ -48,29 +49,31 @@ public class FishActionService {
 
     public FishActionsDTO getFishAction(Long id) {
 
-        Fish fishActions = fishActionRepository.findById(id)
-            .orElseThrow(() -> new RuntimeException("FishAction not found"));
+        FishActions fishActions = fishActionRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("FishAction not found"));
 
         return convertToDTO(fishActions);
     }
 
     public List<FishActionsDTO> getActionsByFish(Long fishId) {
 
-        return fishActionRepository.findAll()
+        return fishActionRepository.findByFishId(fishId)
                 .stream()
-            .filter(fishAction -> fishAction.getFish().getId().equals(fishId))
-                .map(fishAction -> convertToDTO((FishActions) (Object) fishAction))
-                .toList();
+                .map(this::convertToDTO)
+                .toList(); // Java 16+ ; sinon : .collect(Collectors.toList())
     }
 
-    private FishActionsDTO convertToDTO(FishActions savedFishAction) {
+    private FishActionsDTO convertToDTO(FishActions fishActions) {
 
         FishActionsDTO dto = new FishActionsDTO();
 
-        dto.setId(savedFishAction.getId());
-        dto.setFishId(savedFishAction.getFish().getId());
-        dto.setDayNumber(savedFishAction.getDayNumber());
-        dto.setActionType(savedFishAction.getActionType());
+        dto.setId(fishActions.getId());
+        dto.setFishId(fishActions.getFish().getId());
+        dto.setDayNumber(fishActions.getDayNumber());
+
+        ActionTypeDTO actionTypeDTO = new ActionTypeDTO();
+        actionTypeDTO.setId(fishActions.getActionType().getId());
+        dto.setActionType(actionTypeDTO);
 
         return dto;
     }
